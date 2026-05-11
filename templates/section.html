@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ section.title }}{% endblock %}
+{% block content %}
+<h2>{{ section.title }}</h2>
+<p class="descripcion">{{ section.description }}</p>
+<div class="contenido">
+    {{ section.content | safe }}
+</div>
+
+{% if not ya_completada %}
+    {% if mostrar_compromiso %}
+        <!-- Formulario del compromiso -->
+        <div class="compromiso">
+            <h3>¡Respuestas correctas! Ahora sella tu compromiso:</h3>
+            <form action="/commit/{{ section.id }}" method="post">
+                <label>
+                    <input type="checkbox" name="compromiso" required> {{ section.commitment_text }}
+                </label>
+                <button type="submit" class="btn">Sellar compromiso</button>
+            </form>
+        </div>
+    {% else %}
+        <!-- Formulario de preguntas -->
+        <h3>Responde las siguientes preguntas para continuar:</h3>
+        <form action="/submit-answers/{{ section.id }}" method="post">
+            {% for pregunta in section.questions %}
+            <fieldset>
+                <legend>{{ pregunta.q }}</legend>
+                {% for opcion in pregunta.options %}
+                <label>
+                    <input type="radio" name="q{{ loop.index0 }}" value="{{ loop.index0 }}" required>
+                    {{ opcion }}
+                </label><br>
+                {% endfor %}
+            </fieldset>
+            {% endfor %}
+            <button type="submit" class="btn">Enviar respuestas</button>
+        </form>
+    {% endif %}
+    {% if error %}
+    <p class="error">⚠️ {{ error }}</p>
+    {% endif %}
+{% else %}
+    <div class="completada">
+        <p>Ya has superado esta sala. El conocimiento queda grabado en tu mapa.</p>
+        <a href="/" class="btn">Volver al mapa</a>
+    </div>
+{% endif %}
+
+<hr>
+<a href="/" class="btn secundario">← Regresar al mapa</a>
+{% endblock %}

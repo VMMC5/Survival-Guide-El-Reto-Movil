@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Mapa de la Aventura{% endblock %}
+{% block content %}
+<h2>Elige tu destino, estudiante perdido...</h2>
+<div class="mapa">
+    {% for sala in salas %}
+    <div class="sala {% if sala.estado == 'bloqueada' %}bloqueada{% elif sala.estado == 'completada' %}completada{% else %}disponible{% endif %}">
+        <span class="icono">
+            {% if sala.estado == 'bloqueada' %}🔒{% elif sala.estado == 'completada' %}✅{% else %}🚪{% endif %}
+        </span>
+        <strong>{{ sala.title }}</strong>
+        {% if sala.estado != 'bloqueada' %}
+        <a href="/section/{{ sala.id }}" class="btn">Entrar</a>
+        {% else %}
+        <span class="aviso">(Necesitas completar la sala anterior)</span>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% if todas_completadas %}
+<div class="final">
+    <h3>¡Felicidades! Has superado todas las salas.</h3>
+    <p>Ahora dominas las reglas, la evaluación, los objetivos y el calendario de Programación Móvil.</p>
+</div>
+{% endif %}
+{% endblock %}
