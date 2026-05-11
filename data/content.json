@@ -1,0 +1,95 @@
+{
+  "sections": [
+    {
+      "id": 0,
+      "title": "La Cámara de las Reglas",
+      "description": "Normas de convivencia y asistencia de Programación Móvil.",
+      "content": "<ol><li>80% de asistencia y 80% de trabajos en clase para derecho a evaluación parcial.</li><li>10 minutos de tolerancia al inicio (7:00 a.m. y 14:00 p.m.); después puedes quedarte pero sin asistencia.</li><li>Justificar faltas en 24 h por correo institucional del tutor; solo recetas médicas y citatorios jurídicos, presentarlos físicamente.</li><li>Las tareas y trabajos se suben al Classroom individualmente; no se reciben después (salvo justificante validado).</li><li>Trabajos en tiempo y forma; retrasos sin justificante válido no se aceptan.</li><li>Usar correo institucional en Google Classroom.</li><li>El plagio o copia implica reprobar la asignatura y reporte oficial.</li><li>La deshonestidad académica reprueba el parcial sin derecho a examen final.</li><li>Indisciplina: primera llamada de atención; reincidencia = abandono del aula; tres incidencias = sin derecho a examen final o parcial.</li><li>Laptops y móviles solo para actividades indicadas.</li><li>Prohibido usar audífonos en clase.</li><li>Prohibido comer o beber en el salón.</li><li>No sentarse sobre mesas ni columpiarse en sillas.</li><li>Asuntos académicos: alumno → docente → tutor → coordinación → dirección del programa (seguimiento obligatorio).</li><li>Lo no previsto se trata directamente con dirección del programa educativo.</li><li>El día de entrega de calificaciones todos deben estar presentes; se entregan exámenes y se da retroalimentación.</li><li>El reglamento entra en vigor al ser firmado/aceptado por el 50% más el jefe de grupo en la primera sesión.</li></ol>",
+      "questions": [
+        {
+          "q": "¿Cuántos minutos de tolerancia se otorgan al inicio de la clase (7:00 a.m. y 14:00 p.m.)?",
+          "options": ["5 minutos", "10 minutos", "15 minutos", "No hay tolerancia"],
+          "answer": 1
+        },
+        {
+          "q": "¿Qué ocurre tras tres incidencias de indisciplina?",
+          "options": [
+            "Solo una llamada de atención",
+            "El alumno debe abandonar el aula",
+            "Se pierde el derecho a examen final o parcial",
+            "Se envía al tutor"
+          ],
+          "answer": 2
+        }
+      ],
+      "commitment_text": "He leído y acepto el reglamento de convivencia y asistencia."
+    },
+    {
+      "id": 1,
+      "title": "El Oráculo de las Notas",
+      "description": "Porcentajes de evaluación y fechas de exámenes parciales.",
+      "content": "<table><tr><th></th><th>1P</th><th>2P</th><th>3P</th></tr><tr><td><strong>EVIDENCIA DE CONOCIMIENTO</strong></td><td>40%</td><td>40%</td><td>10%</td></tr><tr><td><strong>EVIDENCIA DE DESEMPEÑO</strong></td><td>20%</td><td>20%</td><td>10%</td></tr><tr><td><strong>EVIDENCIA DE PRODUCTO</strong></td><td>30%</td><td>30%</td><td>30%</td></tr><tr><td><strong>PROYECTO INTEGRADOR</strong></td><td>10%</td><td>10%</td><td>50%</td></tr></table><p><strong>1er Parcial:</strong> 02-06-26 | <strong>2do Parcial:</strong> 07-07-26 | <strong>3er Parcial:</strong> 11-08-26 | <strong>Final:</strong> 17-08-26</p>",
+      "questions": [
+        {
+          "q": "¿Cuánto vale la Evidencia de Conocimiento en el tercer parcial?",
+          "options": ["40%", "10%", "20%", "30%"],
+          "answer": 1
+        },
+        {
+          "q": "¿Qué día es el examen final?",
+          "options": ["02-06-26", "07-07-26", "11-08-26", "17-08-26"],
+          "answer": 3
+        }
+      ],
+      "commitment_text": "Conozco los porcentajes y fechas de evaluación y me comprometo a cumplirlos."
+    },
+    {
+      "id": 2,
+      "title": "Skills a desbloquear",
+      "description": "Objetivos general y específico de la materia.",
+      "content": "<p><strong>Objetivo General:</strong> Desarrollará aplicaciones móviles mediante lenguajes de programación, entornos de desarrollo, diseño de interfaces de usuario, arquitecturas, patrones de diseño y herramientas de programación móvil.</p><p><strong>Objetivo Específico:</strong> El alumno desarrollará aplicaciones en dispositivos móviles para la integración de soluciones.</p>",
+      "questions": [
+        {
+          "q": "Según el objetivo general, ¿qué aspectos abarca el desarrollo de aplicaciones móviles?",
+          "options": [
+            "Solo programación",
+            "Lenguajes, entornos, diseño UI, arquitecturas, patrones y herramientas",
+            "Únicamente diseño de interfaces",
+            "Solo publicación en tiendas"
+          ],
+          "answer": 1
+        },
+        {
+          "q": "El objetivo específico se enfoca en:",
+          "options": [
+            "Aprender teorías de movilidad",
+            "Desarrollar aplicaciones para integrar soluciones",
+            "Administrar bases de datos",
+            "Hacer páginas web"
+          ],
+          "answer": 1
+        }
+      ],
+      "commitment_text": "Me comprometo a alcanzar estos objetivos durante el semestre."
+    },
+    {
+      "id": 3,
+      "title": "La Línea del Tiempo",
+      "description": "Fechas clave del curso.",
+      "content": "<ul><li><strong>1er Parcial:</strong> 2 de junio de 2026</li><li><strong>2do Parcial:</strong> 7 de julio de 2026</li><li><strong>3er Parcial:</strong> 11 de agosto de 2026</li><li><strong>Examen Final:</strong> 17 de agosto de 2026</li></ul>",
+      "questions": [
+        {
+          "q": "¿En qué mes se aplica el segundo parcial?",
+          "options": ["Junio", "Julio", "Agosto", "Septiembre"],
+          "answer": 1
+        },
+        {
+          "q": "¿Cuántos días hay entre el tercer parcial y el examen final?",
+          "options": ["6 días", "7 días", "5 días", "8 días"],
+          "answer": 0
+        }
+      ],
+      "commitment_text": "Soy consciente de las fechas importantes y me comprometo a prepararme con anticipación."
+    }
+  ]
+}
