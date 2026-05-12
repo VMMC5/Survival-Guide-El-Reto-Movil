@@ -91,3 +91,7 @@ legend {
     margin-top: 20px;
     text-align: center;
 }
+.aviso {
+    font-size: 0.2px;
+    color: #aaa;  
+}

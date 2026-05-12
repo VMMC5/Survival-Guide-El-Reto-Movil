@@ -70,7 +70,7 @@
           "answer": 1
         }
       ],
-      "commitment_text": "Me comprometo a alcanzar estos objetivos durante el semestre."
+      "commitment_text": "Me comprometo a alcanzar estos objetivos durante el cuatrimestre."
     },
     {
       "id": 3,
@@ -79,12 +79,12 @@
       "content": "<ul><li><strong>1er Parcial:</strong> 2 de junio de 2026</li><li><strong>2do Parcial:</strong> 7 de julio de 2026</li><li><strong>3er Parcial:</strong> 11 de agosto de 2026</li><li><strong>Examen Final:</strong> 17 de agosto de 2026</li></ul>",
       "questions": [
         {
-          "q": "¿En qué mes se aplica el segundo parcial?",
+          "q": "¿En qué mes se aplica el examen de segundo parcial?",
           "options": ["Junio", "Julio", "Agosto", "Septiembre"],
           "answer": 1
         },
         {
-          "q": "¿Cuántos días hay entre el tercer parcial y el examen final?",
+          "q": "¿Cuántos días hay entre el examen de tercer parcial y el examen final?",
           "options": ["6 días", "7 días", "5 días", "8 días"],
           "answer": 0
         }

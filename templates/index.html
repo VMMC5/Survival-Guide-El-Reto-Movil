@@ -10,7 +10,7 @@
         </span>
         <strong>{{ sala.title }}</strong>
         {% if sala.estado != 'bloqueada' %}
-        <a href="/section/{{ sala.id }}" class="btn">Entrar</a>
+        <a href="/section/{{ sala.id }}?completadas={{ completadas }}&desbloqueadas={{ desbloqueadas }}" class="btn">Entrar</a>
         {% else %}
         <span class="aviso">(Necesitas completar la sala anterior)</span>
         {% endif %}

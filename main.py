@@ -2,17 +2,13 @@ from fastapi import FastAPI, Request, Form
 from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
-from starlette.middleware.sessions import SessionMiddleware
 from typing import Any
 import json
 import os
 
 app = FastAPI(title="Survival Guide - Programación Móvil")
 
-# Clave secreta para firmar las cookies de sesión
-app.add_middleware(SessionMiddleware, secret_key="clave-super-secreta-cambiar-en-produccion")
-
-# Montar archivos estáticos (CSS)
+# Montar archivos estáticos
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Plantillas
@@ -23,29 +19,21 @@ with open(os.path.join("data", "content.json"), "r", encoding="utf-8") as f:
     data = json.load(f)
 sections = data["sections"]
 
-# Helper para obtener el estado actual de la sesión
-def get_session_state(request: Request):
-    session = request.session
-    if "max_unlocked" not in session:
-        session["max_unlocked"] = 0        # índice de la sección más alta desbloqueada (0..3)
-    if "completed" not in session:
-        session["completed"] = {}           # diccionario id -> bool
-    if "commitment_ready" not in session:
-        session["commitment_ready"] = {}    # diccionario id -> bool (aparece el check de compromiso)
-    return session
-
-# Endpoint principal: lista de secciones
 @app.get("/", response_class=HTMLResponse)
-async def index(request: Request):
-    session = get_session_state(request)
-    max_unlocked = session["max_unlocked"]
-    completed = session["completed"]
+async def index(request: Request, completadas: str = "", desbloqueadas: str = ""):
+    completed_set = set()
+    if completadas:
+        for x in completadas.split(","):
+            if x.strip().isdigit():
+                completed_set.add(int(x.strip()))
+    max_unlocked = 0
+    if desbloqueadas and desbloqueadas.strip().isdigit():
+        max_unlocked = int(desbloqueadas.strip())
 
-    # Construir lista de salas con su estado
     salas = []
     for i, sec in enumerate(sections):
         if i <= max_unlocked:
-            estado = "completada" if completed.get(str(i)) else "disponible"
+            estado = "completada" if i in completed_set else "disponible"
         else:
             estado = "bloqueada"
         salas.append({
@@ -54,24 +42,34 @@ async def index(request: Request):
             "estado": estado
         })
 
+    todas_completadas = all(i in completed_set for i in range(len(sections)))
     context: dict[str, Any] = {
         "request": request,
         "salas": salas,
-        "todas_completadas": all(completed.get(str(i)) for i in range(len(sections)))
+        "todas_completadas": todas_completadas,
+        "completadas": completadas,
+        "desbloqueadas": desbloqueadas
     }
-    # Corregido: request como primer argumento
-    return templates.TemplateResponse(request, "index.html", context)
+    response = templates.TemplateResponse(request, "index.html", context)
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return response
 
-# Página de cada sección
 @app.get("/section/{section_id}", response_class=HTMLResponse)
-async def ver_seccion(section_id: int, request: Request):
+async def ver_seccion(
+    section_id: int,
+    request: Request,
+    completadas: str = "",
+    desbloqueadas: str = "",
+    commit_ready: str = "",
+    error: str = ""
+):
     if section_id >= len(sections):
         return RedirectResponse("/", status_code=303)
 
-    session = get_session_state(request)
-    max_unlocked = session["max_unlocked"]
-    completed = session["completed"]
-    commitment_ready = session["commitment_ready"]
+    # Calcular máximo desbloqueado
+    max_unlocked = 0
+    if desbloqueadas and desbloqueadas.strip().isdigit():
+        max_unlocked = int(desbloqueadas.strip())
 
     # Bloquear si no está desbloqueada
     if section_id > max_unlocked:
@@ -79,73 +77,102 @@ async def ver_seccion(section_id: int, request: Request):
 
     sec = sections[section_id]
 
-    # Determinar si se debe mostrar el compromiso
-    mostrar_compromiso = commitment_ready.get(str(section_id), False) and not completed.get(str(section_id), False)
-    ya_completada = completed.get(str(section_id), False)
+    # Determinar si está completada
+    completed_set = set()
+    if completadas:
+        for x in completadas.split(","):
+            if x.strip().isdigit():
+                completed_set.add(int(x.strip()))
+    ya_completada = section_id in completed_set
+
+    # Mostrar compromiso si llega el flag por URL y no está completada aún
+    mostrar_compromiso = commit_ready == "1" and not ya_completada
 
     context: dict[str, Any] = {
         "request": request,
         "section": sec,
         "mostrar_compromiso": mostrar_compromiso,
         "ya_completada": ya_completada,
-        "error": request.query_params.get("error", "")
+        "error": error,
+        "completadas": completadas,
+        "desbloqueadas": desbloqueadas,
+        "commit_ready": commit_ready
     }
-    # Corregido: request como primer argumento
-    return templates.TemplateResponse(request, "section.html", context)
+    response = templates.TemplateResponse(request, "section.html", context)
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return response
 
-# Procesar respuestas de las preguntas
 @app.post("/submit-answers/{section_id}")
-async def submit_answers(section_id: int, request: Request):
-    session = get_session_state(request)
-    if section_id > session["max_unlocked"]:
-        return RedirectResponse("/", status_code=303)
-
+async def submit_answers(
+    section_id: int,
+    request: Request,
+    completadas: str = Form(""),
+    desbloqueadas: str = Form("")
+):
     sec = sections[section_id]
     form = await request.form()
     answers = []
 
     for i, q in enumerate(sec["questions"]):
         ans = form.get(f"q{i}")
-        # Validación de tipo para Pylance y lógica: debe ser un string no vacío
         if ans is None or not isinstance(ans, str):
-            return RedirectResponse(f"/section/{section_id}?error=Debes responder todas las preguntas", status_code=303)
+            error_msg = "Debes responder todas las preguntas"
+            return RedirectResponse(
+                f"/section/{section_id}?completadas={completadas}&desbloqueadas={desbloqueadas}&error={error_msg}",
+                status_code=303
+            )
         answers.append(int(ans))
 
-    # Validar ambas respuestas
     correct = all(answers[i] == sec["questions"][i]["answer"] for i in range(len(answers)))
-
     if not correct:
-        return RedirectResponse(f"/section/{section_id}?error=Al menos una respuesta es incorrecta. Intenta de nuevo.", status_code=303)
+        error_msg = "Al menos una respuesta es incorrecta. Intenta de nuevo."
+        return RedirectResponse(
+            f"/section/{section_id}?completadas={completadas}&desbloqueadas={desbloqueadas}&error={error_msg}",
+            status_code=303
+        )
 
-    # Ambas correctas → habilitar el compromiso
-    session["commitment_ready"][str(section_id)] = True
-    return RedirectResponse(f"/section/{section_id}", status_code=303)
+    # Respuestas correctas → redirigir con commit_ready=1
+    return RedirectResponse(
+        f"/section/{section_id}?completadas={completadas}&desbloqueadas={desbloqueadas}&commit_ready=1",
+        status_code=303
+    )
 
-# Procesar el check de compromiso
 @app.post("/commit/{section_id}")
-async def commit(section_id: int, request: Request):
-    session = get_session_state(request)
-    sec = sections[section_id]
-
+async def commit(
+    section_id: int,
+    request: Request,
+    completadas: str = Form(""),
+    desbloqueadas: str = Form("")
+):
     form = await request.form()
-    compromiso = form.get("compromiso", "off")  # valor por defecto off
+    compromiso = form.get("compromiso", "off")
     if compromiso != "on":
-        return RedirectResponse(f"/section/{section_id}?error=Debes marcar el compromiso para continuar.", status_code=303)
+        error_msg = "Debes marcar el compromiso para continuar."
+        return RedirectResponse(
+            f"/section/{section_id}?completadas={completadas}&desbloqueadas={desbloqueadas}&error={error_msg}",
+            status_code=303
+        )
 
-    # Solo se permite si el compromiso estaba listo y no completada aún
-    if session["commitment_ready"].get(str(section_id), False) and not session["completed"].get(str(section_id), False):
-        session["completed"][str(section_id)] = True
-        # Desbloquear la siguiente sección si existe
-        if section_id + 1 < len(sections):
-            session["max_unlocked"] = max(session["max_unlocked"], section_id + 1)
-        # Limpiar el flag de compromiso listo
-        session["commitment_ready"][str(section_id)] = False
-        return RedirectResponse("/", status_code=303)
-    else:
-        return RedirectResponse(f"/section/{section_id}?error=Acción no permitida.", status_code=303)
+    # Marcar sección como completada
+    completed_set = set()
+    if completadas:
+        for x in completadas.split(","):
+            if x.strip().isdigit():
+                completed_set.add(int(x.strip()))
+    completed_set.add(section_id)
 
-# Reiniciar la aventura
+    # Calcular nuevo máximo desbloqueado
+    max_unlocked = 0
+    if desbloqueadas and desbloqueadas.strip().isdigit():
+        max_unlocked = int(desbloqueadas.strip())
+    if section_id + 1 < len(sections):
+        max_unlocked = max(max_unlocked, section_id + 1)
+
+    new_completadas = ",".join(str(i) for i in sorted(completed_set))
+    new_desbloqueadas = str(max_unlocked)
+
+    return RedirectResponse(f"/?completadas={new_completadas}&desbloqueadas={new_desbloqueadas}", status_code=303)
+
 @app.get("/reset")
-async def reset(request: Request):
-    request.session.clear()
+async def reset():
     return RedirectResponse("/", status_code=303)

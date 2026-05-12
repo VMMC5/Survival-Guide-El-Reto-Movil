@@ -13,6 +13,8 @@
         <div class="compromiso">
             <h3>¡Respuestas correctas! Ahora sella tu compromiso:</h3>
             <form action="/commit/{{ section.id }}" method="post">
+                <input type="hidden" name="completadas" value="{{ completadas }}">
+                <input type="hidden" name="desbloqueadas" value="{{ desbloqueadas }}">
                 <label>
                     <input type="checkbox" name="compromiso" required> {{ section.commitment_text }}
                 </label>
@@ -23,12 +25,15 @@
         <!-- Formulario de preguntas -->
         <h3>Responde las siguientes preguntas para continuar:</h3>
         <form action="/submit-answers/{{ section.id }}" method="post">
+            <input type="hidden" name="completadas" value="{{ completadas }}">
+            <input type="hidden" name="desbloqueadas" value="{{ desbloqueadas }}">
             {% for pregunta in section.questions %}
+            {% set outer_index = loop.index0 %}
             <fieldset>
                 <legend>{{ pregunta.q }}</legend>
                 {% for opcion in pregunta.options %}
                 <label>
-                    <input type="radio" name="q{{ loop.index0 }}" value="{{ loop.index0 }}" required>
+                    <input type="radio" name="q{{ outer_index }}" value="{{ loop.index0 }}" required>
                     {{ opcion }}
                 </label><br>
                 {% endfor %}
@@ -43,10 +48,10 @@
 {% else %}
     <div class="completada">
         <p>Ya has superado esta sala. El conocimiento queda grabado en tu mapa.</p>
-        <a href="/" class="btn">Volver al mapa</a>
+        <a href="/?completadas={{ completadas }}&desbloqueadas={{ desbloqueadas }}" class="btn">Volver al mapa</a>
     </div>
 {% endif %}
 
 <hr>
-<a href="/" class="btn secundario">← Regresar al mapa</a>
+<a href="/?completadas={{ completadas }}&desbloqueadas={{ desbloqueadas }}" class="btn secundario">← Regresar al mapa</a>
 {% endblock %}
