@@ -1,17 +1,18 @@
-from fastapi import FastAPI, Request, Form, Depends
+from fastapi import FastAPI, Request, Form
 from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
+from typing import Any
 import json
 import os
 
 app = FastAPI(title="Survival Guide - Programación Móvil")
 
-# Clave secreta 
-app.add_middleware(SessionMiddleware, secret_key="clave-super-secreta")
+# Clave secreta para firmar las cookies de sesión
+app.add_middleware(SessionMiddleware, secret_key="clave-super-secreta-cambiar-en-produccion")
 
-# Montar archivos estáticos 
+# Montar archivos estáticos (CSS)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Plantillas
@@ -26,11 +27,11 @@ sections = data["sections"]
 def get_session_state(request: Request):
     session = request.session
     if "max_unlocked" not in session:
-        session["max_unlocked"] = 0  
+        session["max_unlocked"] = 0        # índice de la sección más alta desbloqueada (0..3)
     if "completed" not in session:
-        session["completed"] = {}   
+        session["completed"] = {}           # diccionario id -> bool
     if "commitment_ready" not in session:
-        session["commitment_ready"] = {}  
+        session["commitment_ready"] = {}    # diccionario id -> bool (aparece el check de compromiso)
     return session
 
 # Endpoint principal: lista de secciones
@@ -53,11 +54,13 @@ async def index(request: Request):
             "estado": estado
         })
 
-    return templates.TemplateResponse("index.html", {
+    context: dict[str, Any] = {
         "request": request,
         "salas": salas,
         "todas_completadas": all(completed.get(str(i)) for i in range(len(sections)))
-    })
+    }
+    # Corregido: request como primer argumento
+    return templates.TemplateResponse(request, "index.html", context)
 
 # Página de cada sección
 @app.get("/section/{section_id}", response_class=HTMLResponse)
@@ -80,13 +83,15 @@ async def ver_seccion(section_id: int, request: Request):
     mostrar_compromiso = commitment_ready.get(str(section_id), False) and not completed.get(str(section_id), False)
     ya_completada = completed.get(str(section_id), False)
 
-    return templates.TemplateResponse("section.html", {
+    context: dict[str, Any] = {
         "request": request,
         "section": sec,
         "mostrar_compromiso": mostrar_compromiso,
         "ya_completada": ya_completada,
         "error": request.query_params.get("error", "")
-    })
+    }
+    # Corregido: request como primer argumento
+    return templates.TemplateResponse(request, "section.html", context)
 
 # Procesar respuestas de las preguntas
 @app.post("/submit-answers/{section_id}")
@@ -97,11 +102,12 @@ async def submit_answers(section_id: int, request: Request):
 
     sec = sections[section_id]
     form = await request.form()
-    # Obtener las respuestas del formulario 
     answers = []
+
     for i, q in enumerate(sec["questions"]):
         ans = form.get(f"q{i}")
-        if ans is None:
+        # Validación de tipo para Pylance y lógica: debe ser un string no vacío
+        if ans is None or not isinstance(ans, str):
             return RedirectResponse(f"/section/{section_id}?error=Debes responder todas las preguntas", status_code=303)
         answers.append(int(ans))
 
@@ -138,7 +144,7 @@ async def commit(section_id: int, request: Request):
     else:
         return RedirectResponse(f"/section/{section_id}?error=Acción no permitida.", status_code=303)
 
-# Limpiar sesión 
+# Reiniciar la aventura
 @app.get("/reset")
 async def reset(request: Request):
     request.session.clear()
